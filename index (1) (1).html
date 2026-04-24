@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SetFlow automates appointment setting for businesses — capture, respond, and book leads instantly." />
+  <title>SetFlow — Automated Appointment Setting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+<style>
+/* ─── Variables ─────────────────────────────── */
+:root {
+  --bg:        #080B12;
+  --bg2:       #0D1120;
+  --card:      #111827;
+  --card2:     #0F1623;
+  --border:    rgba(255,255,255,0.07);
+  --borderg:   rgba(123,110,246,0.3);
+  --t1: #F0F4FF; --t2: #8A93A8; --t3: #4E5768;
+  --v: #7B6EF6; --c: #4FC3F7;
+  --grad: linear-gradient(135deg,#7B6EF6,#4FC3F7);
+  --gradt: linear-gradient(110deg,#A78BFA 10%,#67E8F9 80%);
+  --ease: cubic-bezier(.22,1,.36,1);
+  --bounce: cubic-bezier(.34,1.56,.64,1);
+  --max: 1160px;
+  --navh: 72px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t1);overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+
+/* ─── Util ──────────────────────────────────── */
+.container{width:100%;max-width:var(--max);margin:0 auto;padding:0 24px}
+.gt{background:var(--gradt);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.slabel{display:inline-block;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--v);background:rgba(123,110,246,.1);border:1px solid rgba(123,110,246,.25);padding:5px 14px;border-radius:100px;margin-bottom:20px}
+.shdr{text-align:center;margin-bottom:64px}
+.shdr h2{font-family:'Syne',sans-serif;font-size:clamp(30px,4.5vw,48px);font-weight:800;line-height:1.15;margin-bottom:16px}
+.shdr p{color:var(--t2);font-size:17px;max-width:540px;margin:0 auto}
+.brd{display:block}
+
+/* ─── Buttons ───────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-weight:500;font-size:15px;border-radius:10px;cursor:pointer;border:none;transition:transform .2s var(--ease),box-shadow .2s var(--ease);white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-p{background:var(--grad);color:#fff;padding:12px 24px;box-shadow:0 0 24px rgba(123,110,246,.35)}
+.btn-p:hover{box-shadow:0 0 40px rgba(123,110,246,.55),0 8px 32px rgba(0,0,0,.3)}
+.btn-p svg{transition:transform .2s var(--bounce)}
+.btn-p:hover svg{transform:translateX(4px)}
+.btn-g{background:transparent;color:var(--t2);padding:12px 24px;border:1px solid var(--border)}
+.btn-g:hover{border-color:var(--borderg);color:var(--t1);background:rgba(123,110,246,.06)}
+.btn-sm{padding:9px 18px;font-size:14px;border-radius:8px}
+.btn-lg{padding:14px 28px;font-size:16px;border-radius:12px}
+
+/* ─── Reveal ────────────────────────────────── */
+.rv{opacity:0;transform:translateY(32px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rv.on{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* ─── NAV ───────────────────────────────────── */
+nav.nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--navh);transition:background .3s,border-color .3s}
+nav.nav.scrolled{background:rgba(8,11,18,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-in{height:100%;display:flex;align-items:center;gap:36px}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;margin-right:auto}
+.ldot{width:8px;height:8px;border-radius:50%;background:var(--grad);box-shadow:0 0 12px rgba(123,110,246,.8);animation:pbadge 2s ease-in-out infinite}
+@keyframes pbadge{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.6}}
+.navlinks{display:flex;align-items:center;gap:28px}
+.navlinks a{font-size:14px;color:var(--t2);transition:color .2s}
+.navlinks a:hover{color:var(--t1)}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px;margin-left:auto}
+.hamburger span{display:block;width:22px;height:2px;background:var(--t2);border-radius:2px;transition:transform .3s,opacity .3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mobmenu{display:none;flex-direction:column;background:rgba(8,11,18,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:16px 24px 24px}
+.mobmenu.open{display:flex}
+.mobmenu a{padding:12px 0;color:var(--t2);border-bottom:1px solid var(--border);font-size:15px}
+.mobmenu a:last-child{border-bottom:none;margin-top:8px}
+
+/* ─── HERO ──────────────────────────────────── */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding-top:var(--navh);overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0}
+#hc{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.hgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%)}
+.hglow{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none}
+.hg1{width:600px;height:600px;background:radial-gradient(circle,rgba(123,110,246,.25),transparent 70%);top:-100px;left:-100px}
+.hg2{width:500px;height:500px;background:radial-gradient(circle,rgba(79,195,247,.18),transparent 70%);bottom:-50px;right:10%}
+.hero-c{position:relative;z-index:1;padding-top:80px;padding-bottom:80px;max-width:680px}
+.hbadge{display:inline-flex;align-items:center;gap:8px;background:rgba(123,110,246,.1);border:1px solid rgba(123,110,246,.3);color:#A78BFA;font-size:13px;font-weight:500;padding:6px 14px;border-radius:100px;margin-bottom:28px}
+.bdot{width:6px;height:6px;border-radius:50%;background:#7B6EF6;box-shadow:0 0 8px rgba(123,110,246,1);animation:pbadge 2s ease-in-out infinite}
+h1.hh{font-family:'Syne',sans-serif;font-size:clamp(38px,6vw,72px);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin-bottom:24px}
+.hsub{font-size:clamp(16px,2vw,19px);color:var(--t2);line-height:1.65;margin-bottom:40px;font-weight:300}
+.hact{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:56px}
+.hstats{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.stat{text-align:left}
+.snum{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;background:var(--gradt);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ssfx{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;background:var(--gradt);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat p{font-size:12px;color:var(--t3);margin-top:2px;letter-spacing:.02em}
+.sdiv{width:1px;height:36px;background:var(--border)}
+
+/* Mockup */
+.hmock{position:absolute;right:40px;top:50%;transform:translateY(-50%);z-index:1;width:340px}
+.hmock.on{animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(-50%) translateY(0)}50%{transform:translateY(-50%) translateY(-12px)}}
+.mcard{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(123,110,246,.1),0 32px 64px rgba(0,0,0,.5),0 0 80px rgba(123,110,246,.08)}
+.mchdr{display:flex;align-items:center;gap:6px;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--card2)}
+.mdot{width:10px;height:10px;border-radius:50%}
+.mdot.r{background:#FF5F57}.mdot.y{background:#FFBD2E}.mdot.g{background:#27C93F}
+.mctitle{font-size:11px;color:var(--t3);font-family:'Syne',sans-serif;margin-left:8px;letter-spacing:.05em}
+.mcbody{padding:12px;display:flex;flex-direction:column;gap:8px}
+.mev{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid transparent;transition:all .3s}
+.mev.act{background:rgba(123,110,246,.08);border-color:rgba(123,110,246,.2)}
+.meico{font-size:16px;margin-top:2px}
+.melbl{font-size:10px;color:var(--t3);margin-bottom:2px;letter-spacing:.03em}
+.menm{font-size:12px;color:var(--t1);font-weight:500}
+.metm{font-size:10px;color:var(--t3);white-space:nowrap;margin-left:auto;padding-top:3px}
+.mcftr{display:flex;align-items:center;gap:8px;padding:10px 18px;border-top:1px solid var(--border);font-size:11px;color:var(--t3);background:var(--card2)}
+.pdot{width:7px;height:7px;border-radius:50%;background:#27C93F;box-shadow:0 0 8px rgba(39,201,63,.8);animation:pg 2s ease-in-out infinite}
+@keyframes pg{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.7}}
+
+/* ─── HOW IT WORKS ──────────────────────────── */
+.how{padding:120px 0;background:var(--bg2);position:relative}
+.how::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--borderg),transparent)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;position:relative}
+.step{position:relative;padding:40px 36px;background:var(--card);border:1px solid var(--border);border-radius:18px;transition:border-color .3s,box-shadow .3s,transform .3s var(--ease)}
+.step:hover{border-color:var(--borderg);box-shadow:0 0 40px rgba(123,110,246,.08),0 16px 40px rgba(0,0,0,.3);transform:translateY(-4px)}
+.steps .step:not(:last-child){border-right:none;border-radius:18px 0 0 18px}
+.steps .step:not(:first-child):not(:last-child){border-radius:0}
+.steps .step:last-child{border-radius:0 18px 18px 0}
+.snum2{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--v);opacity:.5;margin-bottom:20px}
+.sico{width:50px;height:50px;background:rgba(123,110,246,.08);border:1px solid rgba(123,110,246,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;transition:background .3s}
+.step:hover .sico{background:rgba(123,110,246,.15)}
+.step h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:12px}
+.step p{font-size:14.5px;color:var(--t2);line-height:1.7}
+.sconn{position:absolute;right:-18px;top:50%;transform:translateY(-50%);width:36px;height:1px;background:linear-gradient(90deg,rgba(123,110,246,.4),rgba(79,195,247,.4));z-index:2}
+.sconn::after{content:'';position:absolute;right:-4px;top:-3px;width:7px;height:7px;border-right:2px solid rgba(79,195,247,.5);border-top:2px solid rgba(79,195,247,.5);transform:rotate(45deg)}
+
+/* ─── BENEFITS ──────────────────────────────── */
+.benefits{padding:120px 0}
+.bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.bcard{padding:36px;background:var(--card);border:1px solid var(--border);border-radius:18px;display:flex;flex-direction:column;gap:16px;transition:border-color .3s,box-shadow .3s,transform .3s var(--ease);cursor:default}
+.bcard:hover{border-color:var(--borderg);box-shadow:0 0 40px rgba(123,110,246,.07),0 16px 40px rgba(0,0,0,.25);transform:translateY(-4px)}
+.bico{width:48px;height:48px;background:rgba(123,110,246,.08);border:1px solid rgba(123,110,246,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.bcard:hover .bico{background:rgba(123,110,246,.15)}
+.bcard h4{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.bcard p{font-size:14.5px;color:var(--t2);line-height:1.7}
+
+/* ─── TESTIMONIALS ──────────────────────────── */
+.testi{padding:120px 0;background:var(--bg2);position:relative}
+.testi::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--borderg),transparent)}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.tcard{padding:36px;background:var(--card);border:1px solid var(--border);border-radius:18px;display:flex;flex-direction:column;gap:20px;transition:border-color .3s,box-shadow .3s,transform .3s var(--ease)}
+.tcard:hover{border-color:var(--borderg);box-shadow:0 0 40px rgba(123,110,246,.07),0 16px 40px rgba(0,0,0,.25);transform:translateY(-4px)}
+.tstars{color:#F59E0B;font-size:14px;letter-spacing:2px}
+.tcard blockquote{font-size:15px;color:var(--t2);line-height:1.75;font-style:italic;flex:1}
+.tauth{display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid var(--border)}
+.avt{width:40px;height:40px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.tauth strong{display:block;font-size:14px;font-family:'Syne',sans-serif;font-weight:600}
+.tauth span{font-size:12px;color:var(--t3)}
+
+/* ─── CTA ───────────────────────────────────── */
+.ctasec{padding:140px 0;position:relative;overflow:hidden;text-align:center}
+.ctabg{position:absolute;inset:0;pointer-events:none}
+.ctaglow{position:absolute;width:700px;height:700px;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(123,110,246,.2) 0%,rgba(79,195,247,.08) 50%,transparent 70%);border-radius:50%}
+.ctacnt{position:relative;z-index:1}
+.ctabadge{display:inline-block;background:rgba(255,189,46,.1);border:1px solid rgba(255,189,46,.3);color:#FFBD2E;font-size:12px;font-weight:600;padding:5px 14px;border-radius:100px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:28px}
+.ctasec h2{font-family:'Syne',sans-serif;font-size:clamp(30px,5vw,56px);font-weight:800;line-height:1.15;letter-spacing:-.03em;margin-bottom:20px}
+.ctasec .subt{font-size:17px;color:var(--t2);margin-bottom:44px;line-height:1.65}
+.ctaform{display:flex;align-items:center;gap:12px;max-width:500px;margin:0 auto 20px;flex-wrap:wrap;justify-content:center}
+.ctainp{flex:1;min-width:220px;height:52px;padding:0 18px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--t1);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .3s,box-shadow .3s}
+.ctainp::placeholder{color:var(--t3)}
+.ctainp:focus{border-color:var(--borderg);box-shadow:0 0 0 3px rgba(123,110,246,.12)}
+.ctadisc{font-size:12px;color:var(--t3)}
+
+/* ─── FOOTER ────────────────────────────────── */
+footer{background:var(--card2);border-top:1px solid var(--border);padding-top:80px}
+.ftin{display:flex;gap:80px;padding-bottom:60px}
+.fbrand{flex:1;min-width:200px}
+.fbrand p{margin-top:16px;font-size:13.5px;color:var(--t3);line-height:1.65;max-width:220px}
+.flinks{display:flex;gap:60px;flex-wrap:wrap}
+.fcol{display:flex;flex-direction:column;gap:10px}
+.fcol h5{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.fcol a{font-size:14px;color:var(--t2);transition:color .2s}
+.fcol a:hover{color:var(--t1)}
+.fbot{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-top:1px solid var(--border);max-width:var(--max);margin:0 auto}
+.fbot p{font-size:13px;color:var(--t3)}
+.fsoc{display:flex;gap:16px}
+.fsoc a{color:var(--t3);transition:color .2s,transform .2s}
+.fsoc a:hover{color:var(--t1);transform:translateY(-2px)}
+
+/* ─── Responsive ────────────────────────────── */
+@media(max-width:1024px){
+  .hmock{display:none}
+  .hero-c{max-width:100%;text-align:center}
+  .hact,.hstats{justify-content:center}
+}
+@media(max-width:860px){
+  .steps{grid-template-columns:1fr;gap:16px}
+  .steps .step,.steps .step:not(:last-child),.steps .step:not(:first-child):not(:last-child),.steps .step:last-child{border-radius:18px;border:1px solid var(--border)}
+  .sconn{display:none}
+  .tgrid,.bgrid{grid-template-columns:1fr}
+  .ftin{flex-direction:column;gap:40px}
+  .flinks{gap:36px}
+}
+@media(max-width:640px){
+  .navlinks,.nav-in>.btn{display:none}
+  .hamburger{display:flex}
+  .brd{display:none}
+  .hero{align-items:flex-start;padding-top:calc(var(--navh) + 24px)}
+  .hero-c{padding-top:40px;padding-bottom:60px}
+  .ctaform{flex-direction:column}
+  .ctainp{width:100%}
+  .ctasec .btn{width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-in container">
+    <a href="#" class="logo"><span class="ldot"></span>SetFlow</a>
+    <ul class="navlinks">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#benefits">Benefits</a></li>
+      <li><a href="#testi">Testimonials</a></li>
+    </ul>
+    <a href="#cta" class="btn btn-p btn-sm">Book a Demo</a>
+    <button class="hamburger" id="hbg" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobmenu" id="mm">
+    <a href="#how">How It Works</a>
+    <a href="#benefits">Benefits</a>
+    <a href="#testi">Testimonials</a>
+    <a href="#cta" class="btn btn-p btn-sm">Book a Demo</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <canvas id="hc"></canvas>
+    <div class="hglow hg1"></div>
+    <div class="hglow hg2"></div>
+    <div class="hgrid"></div>
+  </div>
+
+  <div class="container hero-c">
+    <div class="hbadge rv">
+      <span class="bdot"></span>
+      AI-Powered Appointment Automation
+    </div>
+    <h1 class="hh rv d1">
+      Turn Missed Leads Into<br/>
+      <span class="gt">Booked Appointments</span>
+    </h1>
+    <p class="hsub rv d2">
+      SetFlow instantly responds, qualifies, and books your leads<br class="brd"/>
+      so you never miss a client again.
+    </p>
+    <div class="hact rv d3">
+      <a href="#cta" class="btn btn-p btn-lg">
+        Book a Demo
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#how" class="btn btn-g btn-lg">See How It Works</a>
+    </div>
+    <div class="hstats rv d4">
+      <div class="stat"><span class="snum" data-t="3400">0</span><span class="ssfx">+</span><p>Appointments Booked</p></div>
+      <div class="sdiv"></div>
+      <div class="stat"><span class="snum" data-t="98">0</span><span class="ssfx">%</span><p>Response Rate</p></div>
+      <div class="sdiv"></div>
+      <div class="stat"><span class="snum" data-t="12">0</span><span class="ssfx">x</span><p>Faster Than Manual</p></div>
+    </div>
+  </div>
+
+  <!-- Mockup card -->
+  <div class="hmock rv d3" aria-hidden="true">
+    <div class="mcard">
+      <div class="mchdr">
+        <span class="mdot r"></span><span class="mdot y"></span><span class="mdot g"></span>
+        <span class="mctitle">SetFlow — Live Feed</span>
+      </div>
+      <div class="mcbody">
+        <div class="mev">
+          <span class="meico">⚡</span>
+          <div><p class="melbl">New lead captured</p><p class="menm">Sarah M. — Marketing Agency</p></div>
+          <span class="metm">just now</span>
+        </div>
+        <div class="mev act">
+          <span class="meico">🤖</span>
+          <div><p class="melbl">AI responded &amp; qualified</p><p class="menm">Budget: $2k/mo · Fit: High</p></div>
+          <span class="metm">12s</span>
+        </div>
+        <div class="mev">
+          <span class="meico">📅</span>
+          <div><p class="melbl">Appointment booked</p><p class="menm">Thu 2pm — Discovery Call</p></div>
+          <span class="metm">43s</span>
+        </div>
+      </div>
+      <div class="mcftr"><span class="pdot"></span> 3 bookings in the last hour</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="container">
+    <div class="shdr rv">
+      <span class="slabel">Process</span>
+      <h2>Three steps to <span class="gt">full automation</span></h2>
+      <p>From first touch to confirmed booking — without lifting a finger.</p>
+    </div>
+    <div class="steps">
+      <div class="step rv">
+        <div class="snum2">01</div>
+        <div class="sico">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" stroke="url(#g1)" stroke-width="1.5"/><path d="M9 14h10M14 9v10" stroke="url(#g1)" stroke-width="1.5" stroke-linecap="round"/><defs><linearGradient id="g1" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#7B6EF6"/><stop offset="1" stop-color="#4FC3F7"/></linearGradient></defs></svg>
+        </div>
+        <h3>Capture Leads</h3>
+        <p>SetFlow connects to your website, ads, and CRM to capture every inbound lead the moment they show interest — across every channel.</p>
+        <div class="sconn" aria-hidden="true"></div>
+      </div>
+      <div class="step rv d1">
+        <div class="snum2">02</div>
+        <div class="sico">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" stroke="url(#g2)" stroke-width="1.5"/><path d="M8 11h12M8 15h8" stroke="url(#g2)" stroke-width="1.5" stroke-linecap="round"/><defs><linearGradient id="g2" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#7B6EF6"/><stop offset="1" stop-color="#4FC3F7"/></linearGradient></defs></svg>
+        </div>
+        <h3>Instant Response</h3>
+        <p>Our AI engages leads within seconds, qualifies them with smart questions, and learns your ideal customer profile to filter out the noise.</p>
+        <div class="sconn" aria-hidden="true"></div>
+      </div>
+      <div class="step rv d2">
+        <div class="snum2">03</div>
+        <div class="sico">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" stroke="url(#g3)" stroke-width="1.5"/><rect x="9" y="9" width="10" height="10" rx="1.5" stroke="url(#g3)" stroke-width="1.5"/><path d="M11 13h6M11 16h4" stroke="url(#g3)" stroke-width="1.2" stroke-linecap="round"/><defs><linearGradient id="g3" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#7B6EF6"/><stop offset="1" stop-color="#4FC3F7"/></linearGradient></defs></svg>
+        </div>
+        <h3>Auto Booking</h3>
+        <p>Qualified leads are automatically scheduled on your calendar with confirmations, reminders, and follow-ups handled end-to-end.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="benefits" id="benefits">
+  <div class="container">
+    <div class="shdr rv">
+      <span class="slabel">Benefits</span>
+      <h2>Built to <span class="gt">grow your revenue</span></h2>
+      <p>Everything your team needs to convert leads on autopilot.</p>
+    </div>
+    <div class="bgrid">
+      <div class="bcard rv">
+        <div class="bico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 17l4-8 4 4 4-6 4 5" stroke="url(#b1)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="b1" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#7B6EF6"/><stop offset="1" stop-color="#4FC3F7"/></linearGradient></defs></svg></div>
+        <h4>Increase Booked Calls</h4>
+        <p>Stop leaving money on the table. SetFlow converts 3x more inbound leads into actual booked appointments.</p>
+      </div>
+      <div class="bcard rv d1">
+        <div class="bico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="url(#b2)" stroke-width="1.8"/><path d="M12 7v5l3 3" stroke="url(#b2)" stroke-width="1.8" stroke-linecap="round"/><defs><linearGradient id="b2" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#7B6EF6"/><stop offset="1" stop-color="#4FC3F7"/></linearGradient></defs></svg></div>
+        <h4>Respond Instantly 24/7</h4>
+        <p>Speed wins deals. Leads contacted within 5 minutes are 21x more likely to convert. SetFlow never sleeps.</p>
+      </div>
+      <div class="bcard rv d2">
+        <div class="bico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="url(#b3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="4" width="18" height="16" rx="2" stroke="url(#b3)" stroke-width="1.8"/><defs><linearGradient id="b3" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#7B6EF6"/><stop offset="1" stop-color="#4FC3F7"/></linearGradient></defs></svg></div>
+        <h4>Reduce No-Shows</h4>
+        <p>Automated reminders and confirmations cut your no-show rate by up to 60% — keeping your calendar full.</p>
+      </div>
+      <div class="bcard rv d3">
+        <div class="bico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke="url(#b4)" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="5" stroke="url(#b4)" stroke-width="1.8"/><defs><linearGradient id="b4" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#7B6EF6"/><stop offset="1" stop-color="#4FC3F7"/></linearGradient></defs></svg></div>
+        <h4>Save Hours of Manual Work</h4>
+        <p>Your team gets back 15+ hours per week previously lost to follow-up emails, scheduling, and data entry.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi" id="testi">
+  <div class="container">
+    <div class="shdr rv">
+      <span class="slabel">Social Proof</span>
+      <h2>Loved by <span class="gt">growth teams</span></h2>
+      <p>Businesses across industries trust SetFlow to fill their calendars.</p>
+    </div>
+    <div class="tgrid">
+      <div class="tcard rv">
+        <div class="tstars">★★★★★</div>
+        <blockquote>"We went from 8 booked calls a week to over 30 — without hiring anyone new. SetFlow completely transformed our pipeline."</blockquote>
+        <div class="tauth"><div class="avt">JR</div><div><strong>James R.</strong><span>CEO, Apex Roofing Co.</span></div></div>
+      </div>
+      <div class="tcard rv d1">
+        <div class="tstars">★★★★★</div>
+        <blockquote>"I used to spend 3 hours a day chasing leads. Now my calendar fills itself while I focus on actual client work. It's unreal."</blockquote>
+        <div class="tauth"><div class="avt">MP</div><div><strong>Maria P.</strong><span>Founder, Clarity Financial</span></div></div>
+      </div>
+      <div class="tcard rv d2">
+        <div class="tstars">★★★★★</div>
+        <blockquote>"The AI qualification alone is worth it. We're only talking to serious prospects now. Our close rate jumped 40% in 60 days."</blockquote>
+        <div class="tauth"><div class="avt">TK</div><div><strong>Tyler K.</strong><span>Head of Sales, NovaMed Clinics</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="ctasec" id="cta">
+  <div class="ctabg"><div class="ctaglow"></div></div>
+  <div class="container ctacnt">
+    <div class="ctabadge rv">Limited spots available</div>
+    <h2 class="rv d1">Stop Losing Clients.<br/><span class="gt">Start Booking Automatically.</span></h2>
+    <p class="subt rv d2">
+      Join 500+ businesses already using SetFlow to book more appointments,<br class="brd"/>
+      save time, and grow revenue on autopilot.
+    </p>
+    <div class="ctaform rv d3">
+      <input type="email" placeholder="Enter your work email" class="ctainp"/>
+      <a href="#" class="btn btn-p btn-lg">Get Started</a>
+    </div>
+    <p class="ctadisc rv d4">No credit card required · Setup in under 10 minutes · Cancel anytime</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container ftin">
+    <div class="fbrand">
+      <a href="#" class="logo"><span class="ldot"></span>SetFlow</a>
+      <p>The AI-powered appointment setting platform that works while you sleep.</p>
+    </div>
+    <div class="flinks">
+      <div class="fcol"><h5>Product</h5><a href="#">Features</a><a href="#">Pricing</a><a href="#">Integrations</a><a href="#">Changelog</a></div>
+      <div class="fcol"><h5>Company</h5><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a><a href="#">Contact</a></div>
+      <div class="fcol"><h5>Legal</h5><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookie Policy</a></div>
+    </div>
+  </div>
+  <div class="fbot">
+    <p>© 2025 SetFlow. All rights reserved.</p>
+    <div class="fsoc">
+      <a href="#" aria-label="Twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+      <a href="#" aria-label="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── Nav scroll ──────────────────────────────────
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 20), {passive:true});
+
+// ── Mobile menu ─────────────────────────────────
+const hbg = document.getElementById('hbg');
+const mm  = document.getElementById('mm');
+hbg.addEventListener('click', () => {
+  const o = mm.classList.toggle('open');
+  hbg.classList.toggle('open', o);
+});
+mm.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  mm.classList.remove('open'); hbg.classList.remove('open');
+}));
+
+// ── Reveal on scroll ────────────────────────────
+const revObs = new IntersectionObserver(
+  entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); revObs.unobserve(e.target); }}),
+  { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+);
+document.querySelectorAll('.rv').forEach(el => revObs.observe(el));
+
+// ── Stat counters ───────────────────────────────
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+function animNum(el) {
+  const target = +el.dataset.t, dur = 1800, s = performance.now();
+  (function step(now) {
+    const p = Math.min((now - s) / dur, 1);
+    el.textContent = Math.floor(ease(p) * target);
+    if (p < 1) requestAnimationFrame(step); else el.textContent = target;
+  })(s);
+}
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) {
+    document.querySelectorAll('.snum').forEach(animNum);
+    statsObs.disconnect();
+  }});
+}, { threshold: .5 });
+const statsEl = document.querySelector('.hstats');
+if (statsEl) statsObs.observe(statsEl);
+
+// ── Hero canvas — particle field ────────────────
+const canvas = document.getElementById('hc');
+const ctx = canvas.getContext('2d');
+let W, H, pts;
+const COLS = ['rgba(123,110,246,','rgba(79,195,247,','rgba(167,139,250,'];
+function resize() {
+  W = canvas.width  = canvas.offsetWidth;
+  H = canvas.height = canvas.offsetHeight;
+  pts = Array.from({length:110}, () => ({
+    x: Math.random()*W, y: Math.random()*H,
+    vx: (Math.random()-.5)*.3, vy: (Math.random()-.5)*.3,
+    r: Math.random()*1.5+.4,
+    a: Math.random()*.5+.15,
+    c: COLS[Math.floor(Math.random()*COLS.length)]
+  }));
+}
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = `${p.c}${p.a})`; ctx.fill();
+  });
+  for (let i=0;i<pts.length;i++) for (let j=i+1;j<pts.length;j++) {
+    const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.sqrt(dx*dx+dy*dy);
+    if (d<100) { ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y);
+      ctx.strokeStyle=`rgba(123,110,246,${(1-d/100)*.12})`; ctx.lineWidth=.6; ctx.stroke(); }
+  }
+  requestAnimationFrame(draw);
+}
+window.addEventListener('resize', resize, {passive:true});
+resize(); draw();
+
+// ── Mockup event cycling ────────────────────────
+const evs = document.querySelectorAll('.mev');
+let cur = 1;
+setInterval(() => {
+  evs.forEach(e => e.classList.remove('act'));
+  cur = (cur+1) % evs.length;
+  evs[cur].classList.add('act');
+}, 2400);
+
+// ── Smooth scroll ───────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); }
+  });
+});
+</script>
+</body>
+</html>
